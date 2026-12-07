@@ -1,9 +1,13 @@
-from django.urls import path
+from django.urls import path, include
+from cats.views import CatViewSet, OwnerViewSet
 
-from cats.views import cat_list
+from rest_framework.routers import DefaultRouter
+
+
+router = DefaultRouter()
+router.register('cats', CatViewSet)
+router.register('owner', OwnerViewSet)
 
 urlpatterns = [
-   path('cats/', cat_list),
+    path('', include(router.urls)),
 ]
-
-
