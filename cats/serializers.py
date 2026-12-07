@@ -2,7 +2,7 @@ from rest_framework import serializers
 import datetime as dt
 import webcolors
 
-from .models import Cat, Owner, Achievement, AchievementCat
+from .models import Cat, Owner, Achievement, AchievementCat, CHOICES
 
 class Hex2NameColor(serializers.Field):
     def to_representation(self, value):
@@ -16,6 +16,7 @@ class Hex2NameColor(serializers.Field):
 
 
 class AchivementSerializer(serializers.ModelSerializer):
+    achievement_name = serializers.CharField(source='name')
     class Meta:
         model = Achievement
         fields = ('id', 'name')
@@ -25,6 +26,7 @@ class AchivementSerializer(serializers.ModelSerializer):
 class CatSerializer(serializers.ModelSerializer):
     achievements = AchivementSerializer(many=True, required=False)
     age = serializers.SerializerMethodField()
+    color = serializers.ChoiceField(choices=CHOICES)
 
     class Meta:
         model = Cat
@@ -35,11 +37,11 @@ class CatSerializer(serializers.ModelSerializer):
             cat = Cat.objects.create(**validated_data)
             return cat
         
-        achievements = validated_data.pop('achivements', None)
+        achievements = validated_data.pop('achievements', None)
         cat = Cat.objects.create(**validated_data)
-        for achievement in self.achievements:
-            current_achivement, status = Achievement.objects.grt_or_create(**self.achievement)
-            AchievementCat.objects.create(achivement=current_achivement, cat=cat)
+        for achievement in achievements or []:
+            current_achievement, status = Achievement.objects.get_or_create(**achievement)
+            AchievementCat.objects.create(achievement=current_achievement, cat=cat)
         return cat
 
     def get_age(self, obj):
